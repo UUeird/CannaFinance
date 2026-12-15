@@ -45,9 +45,14 @@ import fx from '../data/fx.json';
       chart.replaceChildren();
       const multiples = sel.length > 4;
       chart.className = multiples ? 'multiples' : '';
-      const panel = (r, title) => Plot.plot({ title, height: multiples ? 180 : 360, marginLeft: 50,
-        x: { type: 'point', label: null, tickRotate: -45 }, y: { label: 'Revenue (US$ m)', grid: true }, color,
-        marks: [Plot.lineY(r, { x: 'period', y: 'usd', stroke: 'name', tip: true }), Plot.ruleY([0])] });
+      // Each chart panel gets data-panel, since a Plot legend adds its own small svgs.
+      const panel = (r, title) => {
+        const el = Plot.plot({ title, height: multiples ? 180 : 360, marginLeft: 50,
+          x: { type: 'point', label: null, tickRotate: -45 }, y: { label: 'Revenue (US$ m)', grid: true }, color,
+          marks: [Plot.lineY(r, { x: 'period', y: 'usd', stroke: 'name', tip: true }), Plot.ruleY([0])] });
+        el.dataset.panel = '';
+        return el;
+      };
       if (sel.length >= 2) {
         if (multiples) sel.forEach(s => chart.append(panel(rows.filter(r => r.name === bySlug[s].name), bySlug[s].name)));
         else chart.append(panel(rows));

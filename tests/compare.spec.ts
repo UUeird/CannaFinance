@@ -4,7 +4,7 @@ test('shared link opens with the same companies', async ({ page }) => {
   await page.goto('/compare/?c=curaleaf,canopy-growth,trulieve');
   await expect(page.getByRole('button', { name: 'Canopy Growth' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status')).toHaveText('3 of 8 companies');
-  await expect(page.getByTestId('chart').locator('svg')).toHaveCount(1);
+  await expect(page.getByTestId('chart').locator('[data-panel]')).toHaveCount(1);
 });
 
 test('non-USD companies show the conversion rate used', async ({ page }) => {
@@ -21,7 +21,7 @@ test('adding a company updates the shareable address', async ({ page }) => {
 test('more than four companies switch to small multiples', async ({ page }) => {
   await page.goto('/compare/?c=curaleaf,trulieve,green-thumb,verano,tilray');
   await expect(page.getByTestId('chart')).toHaveClass(/multiples/);
-  await expect(page.getByTestId('chart').locator('figure, svg[class^="plot"]')).toHaveCount(5);
+  await expect(page.getByTestId('chart').locator('[data-panel]')).toHaveCount(5);
 });
 
 test('cannot pick more than eight', async ({ page }) => {
