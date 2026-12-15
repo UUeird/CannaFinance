@@ -1,0 +1,69 @@
+---
+import data from '../data/companies.json';
+import fx from '../data/fx.json';
+---
+<html lang="en"><head><meta charset="utf-8"><title>Compare | CannaFinance</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem;max-width:960px}
+ .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+ .chip{border:1px solid #999;border-radius:1rem;padding:.2rem .6rem;background:none;cursor:pointer}
+ .chip[aria-pressed=true]{background:#222;color:#fff}
+ #chart{display:grid;gap:1rem}
+ #chart.multiples{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+ .fx{color:#555;font-size:.9rem}
+</style></head>
+<body>
+  <h1>Compare revenue</h1>
+  <p>Pick 2 to 8 companies. The address updates so you can share it.</p>
+  <div class="chips" id="picker" role="group" aria-label="Companies">
+    {data.companies.map(c => <button class="chip" data-slug={c.slug} aria-pressed="false">{c.name}</button>)}
+  </div>
+  <p id="status" role="status"></p>
+  <div id="chart" data-testid="chart"></div>
+  <p class="fx" id="fxnote" data-testid="fx-note"></p>
+  <script type="application/json" id="data" set:html={JSON.stringify({companies: data.companies, fx})}></script>
+  <script>
+    import * as Plot from '@observablehq/plot';
+    import { toUSD, parseSelection, MAX } from '../scripts/compare.js';
+    const { companies, fx } = JSON.parse(document.getElementById('data').textContent);
+    const bySlug = Object.fromEntries(companies.map(c => [c.slug, c]));
+    // Okabe-Ito: colorblind-safe, 8 colours -> the reason for the cap of 8.
+    const COLORS = ['#0072B2','#E69F00','#009E73','#CC79A7','#56B4E9','#D55E00','#F0E442','#000000'];
+    let sel = parseSelection(location.search, bySlug);
+
+    function render() {
+      const url = new URL(location.href);
+      sel.length ? url.searchParams.set('c', sel.join(',')) : url.searchParams.delete('c');
+      history.replaceState(null, '', url);
+      document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.slug)));
+      const status = document.getElementById('status');
+      status.textContent = sel.length < 2 ? 'Pick at least two companies.' : `${sel.length} of ${MAX} companies`;
+      const rows = sel.flatMap(s => bySlug[s].quarters.map(q => ({
+        name: bySlug[s].name, period: q.period, usd: toUSD(q.revenue, bySlug[s].currency, fx) })));
+      const color = { domain: sel.map(s => bySlug[s].name), range: COLORS, legend: true };
+      const chart = document.getElementById('chart');
+      chart.replaceChildren();
+      const multiples = sel.length > 4;
+      chart.className = multiples ? 'multiples' : '';
+      const panel = (r, title) => Plot.plot({ title, height: multiples ? 180 : 360, marginLeft: 50,
+        x: { type: 'point', label: null, tickRotate: -45 }, y: { label: 'Revenue (US$ m)', grid: true }, color,
+        marks: [Plot.lineY(r, { x: 'period', y: 'usd', stroke: 'name', tip: true }), Plot.ruleY([0])] });
+      if (sel.length >= 2) {
+        if (multiples) sel.forEach(s => chart.append(panel(rows.filter(r => r.name === bySlug[s].name), bySlug[s].name)));
+        else chart.append(panel(rows));
+      }
+      const used = [...new Set(sel.map(s => bySlug[s].currency))].filter(c => c !== 'USD');
+      document.getElementById('fxnote').textContent = used.length
+        ? 'Converted to US dollars at one recent rate per currency: ' +
+          used.map(c => `1 ${c} = ${fx[c].toUSD} USD (${fx[c].date})`).join('; ') + '.'
+        : 'All figures reported in US dollars.';
+    }
+    document.getElementById('picker').addEventListener('click', e => {
+      const s = e.target.closest('.chip')?.dataset.slug; if (!s) return;
+      if (sel.includes(s)) sel = sel.filter(x => x !== s);
+      else if (sel.length < MAX) sel = [...sel, s];
+      render();
+    });
+    render();
+  </script>
+</body></html>

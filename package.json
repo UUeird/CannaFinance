@@ -1,0 +1,19 @@
+{
+  "name": "cannafinance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@observablehq/plot": "^0.6.19",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "http-server": "^14.1.1"
+  }
+}
