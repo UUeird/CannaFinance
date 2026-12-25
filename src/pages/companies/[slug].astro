@@ -1,14 +1,14 @@
 ---
+import Layout from '../../layouts/Layout.astro';
 import data from '../../data/companies.json';
 export function getStaticPaths() {
   return data.companies.map(c => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props;
 ---
-<html lang="en"><head><meta charset="utf-8"><title>{c.name} | CannaFinance</title></head>
-<body>
+<Layout title={`${c.name} | CannaFinance`}>
   <h1>{c.name}</h1>
   <p>Reports in <strong data-testid="currency">{c.currency}</strong>.</p>
   <table><thead><tr><th>Period</th><th>Revenue ({c.currency} m)</th></tr></thead>
   <tbody>{c.quarters.map(q => <tr><td>{q.period}</td><td>{q.revenue}</td></tr>)}</tbody></table>
-</body></html>
+</Layout>

@@ -1,0 +1,22 @@
+---
+import { DRAFT } from '../site.js';
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {DRAFT && <meta name="robots" content="noindex, nofollow">}
+  <title>{title}</title>
+  <style>
+    .draft{background:#ffe08a;color:#222;font:600 .95rem/1.4 system-ui,sans-serif;margin:0 0 1rem;padding:.6rem 1rem}
+  </style>
+  <slot name="head" />
+</head>
+<body>
+  {DRAFT && <p class="draft" data-testid="draft-banner">Draft site. All figures are made-up sample data, not real company financials.</p>}
+  <nav><a href={import.meta.env.BASE_URL}>All companies</a></nav>
+  <slot />
+</body>
+</html>

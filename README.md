@@ -19,6 +19,10 @@ Both files hold **sample numbers** for now, not real financials.
 
 `/compare/?c=slug,slug,...` compares 2 to 8 companies. The cap matches the 8 colorblind-safe Okabe-Ito colors. Past 4 companies the chart switches to small multiples.
 
+## Draft site
+
+Until cannafinance.co moves over, the site is served at `https://uueird.github.io/CannaFinance/`. `DRAFT` in `src/site.js` turns on the draft banner and the `noindex` tag on every page. Set it to `false` at launch.
+
 ## Working locally
 
 ```sh

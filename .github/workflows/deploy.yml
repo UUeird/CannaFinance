@@ -24,9 +24,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # Tests run against the built site with no base path.
+      # At the root, as on cannafinance.co.
       - run: npm run build
       - run: npm test
+      # Under a project path, as on the github.io draft address.
+      - name: Build and test under the GitHub Pages project path
+        env:
+          SITE: https://uueird.github.io
+          BASE_PATH: /CannaFinance
+        run: npm run build && npm test
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

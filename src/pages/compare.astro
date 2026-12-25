@@ -1,9 +1,10 @@
 ---
+import Layout from '../layouts/Layout.astro';
 import data from '../data/companies.json';
 import fx from '../data/fx.json';
 ---
-<html lang="en"><head><meta charset="utf-8"><title>Compare | CannaFinance</title>
-<style>
+<Layout title="Compare | CannaFinance">
+<style slot="head">
  body{font-family:system-ui,sans-serif;margin:2rem;max-width:960px}
  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
  .chip{border:1px solid #999;border-radius:1rem;padding:.2rem .6rem;background:none;cursor:pointer}
@@ -11,8 +12,7 @@ import fx from '../data/fx.json';
  #chart{display:grid;gap:1rem}
  #chart.multiples{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
  .fx{color:#555;font-size:.9rem}
-</style></head>
-<body>
+</style>
   <h1>Compare revenue</h1>
   <p>Pick 2 to 8 companies. The address updates so you can share it.</p>
   <div class="chips" id="picker" role="group" aria-label="Companies">
@@ -71,4 +71,4 @@ import fx from '../data/fx.json';
     });
     render();
   </script>
-</body></html>
+</Layout>

@@ -13,7 +13,6 @@
     "astro": "^7.5.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "http-server": "^14.1.1"
+    "@playwright/test": "^1.66.0"
   }
 }
